@@ -54,7 +54,7 @@ class Visual(Scatter):
         colors = [cmap(.25 + .68*i/max(n-1, 1)) for i in range(n)]
         if x == y:
             wedges, _ = ax.pie(counts, colors=colors)
-            labels = [f"{k} — {v}" for k, v in counts.iloc[:17].items()]
+            labels = [f"{k} - {v}" for k, v in counts.iloc[:17].items()]
             ax.legend(wedges[:17], labels, loc="center left", bbox_to_anchor=(1, .5),
                       fontsize=8, title="Первые 17 по частоте" if n>17 else ds.LABEL[x])
             return "Круговая диаграмма · " + ds.LABEL[x]
