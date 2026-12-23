@@ -21,14 +21,20 @@ class Draw(Visual):
         tk.Scale(self.top, from_=1, to=32, variable=self.width, orient="horizontal",
                  length=134, bg=INK, fg="white", highlightthickness=0).pack(side="left", padx=8)
         self.root.bind("<Button-3>", lambda event: self.mode(False))
-        self.root.bind("<Control-z>", self.undo)
-        self.root.bind("<Control-Z>", self.undo)
+        self.root.bind("<Control-KeyPress>", self.shortcut)
         self.root.bind("<ButtonRelease-1>", self.end)
 
     def __init__(self, root):
         super().__init__(root)
         self.canvas.bind("<Button-1>", self.start)
         self.canvas.bind("<B1-Motion>", self.move)
+
+    def shortcut(self, event):
+        # В Windows физическая Z имеет код 90 и при русской раскладке.
+        if event.keysym.lower() in ("z", "cyrillic_ya") or (
+            self.root.tk.call("tk", "windowingsystem") == "win32" and event.keycode == 90
+        ):
+            self.undo(event)
 
     def pick(self):
         chosen = askcolor(color=self.color, title="Цвет карандаша", parent=self.root)[1]
@@ -49,6 +55,7 @@ class Draw(Visual):
 
     def start(self, e):
         if self.active:
+            self.canvas.focus_set()
             self.before = self.image.copy()
             self.last = (e.x, e.y)
             self.move(e)
@@ -63,6 +70,7 @@ class Draw(Visual):
         brush.rectangle((x, y, x+size-1, y+size-1), fill=self.color)
         self.last = (e.x, e.y)
         self.photo.paste(self.image)
+        self.status.config(text="Пометка на графике    •    Ctrl+Z отменяет последний штрих")
 
     def end(self, event):
         self.last = None
@@ -71,6 +79,7 @@ class Draw(Visual):
         if self.last is None and self.before is not None:
             self.image, self.before = self.before, None
             self.display()
+            self.status.config(text="Последний штрих отменён")
 
 
 if __name__ == "__main__":

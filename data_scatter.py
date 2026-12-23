@@ -19,7 +19,7 @@ class Scatter:
         self.root = root
         root.title("Заказы   •   " + self.title)
         root.configure(bg=INK)
-        self.axes = self.fields[:2]
+        self.axes = ds.NUM[:2]
         self.palette = tk.StringVar(value="YlOrRd")
         self.top = tk.Frame(root, bg=INK, pady=9)
         self.top.pack(fill="x")
@@ -69,6 +69,8 @@ class Scatter:
         ax.grid(alpha=.18)
         ax.set_axisbelow(True)
         self.kind = self.plot(ax, *self.axes, colormaps[self.palette.get()])
+        if self.kind != "Гистограмма" and not self.kind.startswith("Круговая"):
+            ax.ticklabel_format(style="plain", axis="x" if self.kind.startswith("Коробочная") else "y")
         ax.set_title(self.kind, loc="left", color=INK, fontweight="bold", pad=12)
         renderer.draw()
         self.image = Image.frombytes(
@@ -83,8 +85,19 @@ class Scatter:
 
     def save(self):
         path = ds.ROOT / datetime.now().strftime("graph%H_%M_%S.png")
-        self.image.save(path)
-        self.status.config(text="Сохранено: " + path.name)
+        folder = ds.ROOT
+        copy = 0
+        while True:
+            try:
+                with path.open("xb") as stream:
+                    self.image.save(stream, format="PNG")
+                break
+            except FileExistsError:
+                copy += 1
+                folder = ds.ROOT / f"Копия_{copy}"
+                folder.mkdir(exist_ok=True)
+                path = folder / path.name
+        self.status.config(text="Сохранено: " + str(path.relative_to(ds.ROOT)))
         return path
 
 

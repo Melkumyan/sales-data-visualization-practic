@@ -4,12 +4,19 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-df = pd.read_csv(ROOT / "dataset.csv", index_col=0, parse_dates=["order_date"])
+SOURCE = ROOT / "dataset.csv"
+if not SOURCE.is_file():
+    raise SystemExit("Положите dataset.csv из каталога 12м рядом с dataset.py.")
+df = pd.read_csv(SOURCE, index_col=0, parse_dates=["order_date"])
 df.index.name = "Индекс"
 NUM = ["order_quantity", "sales", "discount", "discount_value"]
 CAT = ["order_status", "customer", "product_category", "product_sub_category"]
-LABEL = dict(zip(df.columns, ["Статус", "Покупатель", "Дата", "Количество",
-                              "Продажи", "Скидка", "Сумма скидки", "Категория", "Подкатегория"]))
+LABEL = {
+    "order_status": "Статус", "customer": "Покупатель", "order_date": "Дата",
+    "order_quantity": "Количество", "sales": "Продажи", "discount": "Скидка",
+    "discount_value": "Сумма скидки", "product_category": "Категория",
+    "product_sub_category": "Подкатегория",
+}
 
 
 def report():

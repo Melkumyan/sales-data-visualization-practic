@@ -4,3 +4,5 @@ report.txt
 graph*.png
 *.log
 .venv/
+Копия_*/
+shots/

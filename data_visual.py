@@ -34,6 +34,7 @@ class Visual(Scatter):
         tk.Label(self.top, text="Палитра", fg="white", bg=INK).pack(side="left")
         box = ttk.Combobox(self.top, values=MAPS, textvariable=self.palette,
                            width=11, state="readonly")
+        self.palette_box = box
         box.pack(side="left", padx=6)
         box.bind("<<ComboboxSelected>>", lambda event: self.refresh())
 
@@ -57,8 +58,12 @@ class Visual(Scatter):
             ax.legend(wedges[:17], labels, loc="center left", bbox_to_anchor=(1, .5),
                       fontsize=8, title="Первые 17 по частоте" if n>17 else ds.LABEL[x])
             return "Круговая диаграмма · " + ds.LABEL[x]
+        # Подробное условие к рисунку 5 распространяется и на разные категории.
         if x in ds.CAT:
-            ax.bar(range(n), counts, color=colors)
+            bars = ax.bar(range(n), counts, color=colors)
+            if n <= 17:
+                ax.bar_label(bars, padding=2, fontsize=8)
+                ax.set_ylim(0, counts.max() * 1.12)
             step = max(1, (n+16)//17)
             ax.set_xticks(range(0, n, step), counts.index[::step],
                           rotation=40 if n>5 else 0, ha="right" if n>5 else "center")
