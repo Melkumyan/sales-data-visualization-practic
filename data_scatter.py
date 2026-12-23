@@ -69,8 +69,10 @@ class Scatter:
         ax.grid(alpha=.18)
         ax.set_axisbelow(True)
         self.kind = self.plot(ax, *self.axes, colormaps[self.palette.get()])
-        if self.kind != "Гистограмма" and not self.kind.startswith("Круговая"):
-            ax.ticklabel_format(style="plain", axis="x" if self.kind.startswith("Коробочная") else "y")
+        if self.kind == "Точечная диаграмма":
+            ax.ticklabel_format(style="plain", axis="both")
+        elif self.kind in ("Коробочная диаграмма", "Гистограмма"):
+            ax.ticklabel_format(style="plain", axis="x" if self.kind.startswith("Коробочная") else "both")
         ax.set_title(self.kind, loc="left", color=INK, fontweight="bold", pad=12)
         renderer.draw()
         self.image = Image.frombytes(
