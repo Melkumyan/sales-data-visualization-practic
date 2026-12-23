@@ -3,3 +3,4 @@ dataset.csv
 report.txt
 graph*.png
 *.log
+.venv/
